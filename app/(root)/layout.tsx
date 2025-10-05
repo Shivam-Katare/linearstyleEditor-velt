@@ -2,6 +2,7 @@
 
 import { ThemeProvider } from "@/hooks/useTheme";
 import { VeltProvider } from "@veltdev/react";
+import { Toaster } from "sonner";
 
 export default function RootLayout({
   children,
@@ -10,7 +11,10 @@ export default function RootLayout({
 }) {
   return (
     <VeltProvider apiKey={process.env.NEXT_PUBLIC_VELT_ID || ""}>
-      <ThemeProvider>{children}</ThemeProvider>
+      <ThemeProvider>
+        {children}
+        <Toaster position="top-right" richColors />
+      </ThemeProvider>
     </VeltProvider>
   );
 }
