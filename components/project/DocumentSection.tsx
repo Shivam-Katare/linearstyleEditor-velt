@@ -3,15 +3,22 @@
 import RichTextEditor from "@/components/editor/RichTextEditor";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, Plus } from "lucide-react";
+import { useWorkspace } from "@/hooks/useWorkspace";
 
 export function DocumentSection() {
+  const { currentWorkspace } = useWorkspace();
+
   return (
     <div className="space-y-6">
       <div>
         <div className="space-y-8">
-          <h1 className="text-2xl font-semibold text-black/80 dark:text-gray-100">Social Media</h1>
+          <h1 className="text-2xl font-semibold text-black/80 dark:text-gray-100">
+            {currentWorkspace?.name || "Workspace"}
+          </h1>
           <p className="text-gray-400 mt-1">
-            Plans and content related to social media
+            {currentWorkspace
+              ? `Content for ${currentWorkspace.name}`
+              : "No workspace selected"}
           </p>
         </div>
         <h2 className="text-xl font-semibold text-black/80 dark:text-gray-100 my-4">

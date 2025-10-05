@@ -11,6 +11,7 @@ import {
   Star,
   User,
 } from "lucide-react";
+import { WorkspaceSwitcher } from "@/components/workspace/WorkspaceSwitcher";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -138,7 +139,7 @@ export function ProjectHeader() {
           <div className="bg-yellow-500/40 p-1 rounded">
             <Database className="text-yellow-400 w-4 h-4" />
           </div>
-          DevRel
+          <WorkspaceSwitcher />
           <ChevronRight className="w-4 h-4 text-gray-500" />
           KST-12
           <Star

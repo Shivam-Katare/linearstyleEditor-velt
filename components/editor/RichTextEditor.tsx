@@ -12,10 +12,13 @@ import { StarterKit } from "@tiptap/starter-kit";
 import { Button } from "../ui/button";
 import { EditorToolbar } from "./EditorToolbar";
 import { MessageCircle } from "lucide-react";
+import { useWorkspace } from "@/hooks/useWorkspace";
 
 const EDITOR_ID = "linearStyleEditor";
 
 const RichTextEditor = () => {
+  const { currentWorkspace, updateEditorContent } = useWorkspace();
+
   // Initialize Tiptap editor
   const editor = useEditor({
     extensions: [
@@ -24,7 +27,9 @@ const RichTextEditor = () => {
       }),
       StarterKit,
     ],
-    content: `
+    content:
+      currentWorkspace?.editorContent ||
+      `
       <div>
         <p>Hi there,</p>
         <p>
@@ -36,7 +41,7 @@ const RichTextEditor = () => {
         </p>
       </div>
       <div>
-        <p>You’re receiving this email because you signed up on our website.</p>
+        <p>You're receiving this email because you signed up on our website.</p>
         <p>Unsubscribe at any time by clicking <a href="#">here</a>.</p>
         <br>
         <p>Cheers,<br>The Team</p>
@@ -44,10 +49,28 @@ const RichTextEditor = () => {
     `,
     autofocus: true,
     immediatelyRender: false,
+    onUpdate: ({ editor }) => {
+      // Save content to workspace when editor updates
+      const html = editor.getHTML();
+      updateEditorContent(html);
+    },
   });
 
   // Get annotations
   const annotations = useCommentAnnotations();
+
+  // Update editor content when workspace changes
+  useEffect(() => {
+    if (editor && currentWorkspace) {
+      const currentContent = editor.getHTML();
+      const workspaceContent = currentWorkspace.editorContent || "";
+
+      // Only update if content is different to avoid unnecessary re-renders
+      if (currentContent !== workspaceContent && workspaceContent) {
+        editor.commands.setContent(workspaceContent);
+      }
+    }
+  }, [currentWorkspace?.id, editor]);
 
   // Render annotations when editor and annotations are both ready
   useEffect(() => {
@@ -71,30 +94,30 @@ const RichTextEditor = () => {
   };
 
   return (
-<div className="border-gray-300 dark:border-gray-700 overflow-hidden hide-scrollbar w-full min-h-56 p-2 lg:p-4 border-2 border-dashed border-white/30 rounded-lg focus-within:border-[#101113] focus-within:bg-black/10 dark:focus-within:bg-[#101113] dark:focus-within:border-white text-gray-900 dark:text-white 
-   focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-300">
-  <EditorToolbar editor={editor} />
-  
-  {/* Bubble Menu with comment button */}
-  {editor && (
-    <BubbleMenu editor={editor} tippyOptions={{ duration: 100 }}>
-      <div className="bubble-menu">
-        <Button
-          variant="outline"
-          onClick={onClickComments}
-          className="bg-[#b056ef] hover:bg-[#a22ff5] p-2 flex items-center justify-center rounded-full focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-300"
-        >
-          <MessageCircle color="white" />
-        </Button>
-      </div>
-    </BubbleMenu>
-  )}
+    <div
+      className="border-gray-300 dark:border-gray-700 overflow-hidden hide-scrollbar w-full min-h-56 p-2 lg:p-4 border-2 border-dashed border-white/30 rounded-lg focus-within:border-[#101113] focus-within:bg-black/10 dark:focus-within:bg-[#101113] dark:focus-within:border-white text-gray-900 dark:text-white 
+   focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-300"
+    >
+      <EditorToolbar editor={editor} />
 
-  {/* Editor Content */}
-  <EditorContent editor={editor} />
-</div>
+      {/* Bubble Menu with comment button */}
+      {editor && (
+        <BubbleMenu editor={editor} tippyOptions={{ duration: 100 }}>
+          <div className="bubble-menu">
+            <Button
+              variant="outline"
+              onClick={onClickComments}
+              className="bg-[#b056ef] hover:bg-[#a22ff5] p-2 flex items-center justify-center rounded-full focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-300"
+            >
+              <MessageCircle color="white" />
+            </Button>
+          </div>
+        </BubbleMenu>
+      )}
 
-
+      {/* Editor Content */}
+      <EditorContent editor={editor} />
+    </div>
   );
 };
 

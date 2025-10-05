@@ -21,6 +21,7 @@ import {
   ChevronRight,
   ChevronLeft,
 } from "lucide-react";
+import { useWorkspace } from "@/hooks/useWorkspace";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 
@@ -43,6 +44,7 @@ const teamItems = [
 export function Sidebar() {
   const [selectedItem, setSelectedItem] = useState("My Issues");
   const [isSidebarExpanded, setIsSidebarExpanded] = useState(false);
+  const { currentWorkspace } = useWorkspace();
 
   const toggleSidebar = () => {
     setIsSidebarExpanded(!isSidebarExpanded); // Toggle expanded/collapsed state
@@ -131,8 +133,10 @@ export function Sidebar() {
             className="w-full group justify-start gap-3 h-9 text-orange-300 hover:text-orange-400 dark:hover:text-orange-400 hover:bg-gray-200 dark:hover:bg-gray-700"
           >
             <Database className="w-4 h-4 text-orange-300 hover:text-orange-400 group-hover:text-orange-400" />
-            <span className={`${isSidebarExpanded ? "block" : "hidden"}`}>
-              DevRel
+            <span
+              className={`${isSidebarExpanded ? "block" : "hidden"} truncate`}
+            >
+              {currentWorkspace?.name || "No Workspace"}
             </span>
           </Button>
         </div>
