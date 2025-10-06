@@ -15,7 +15,12 @@ import { MessageCircle } from "lucide-react";
 
 const EDITOR_ID = "linearStyleEditor";
 
-const RichTextEditor = () => {
+type RichTextEditorProps = {
+  content: string;
+  onUpdate: (content: string) => void;
+};
+
+const RichTextEditor = ({ content, onUpdate }: RichTextEditorProps) => {
   // Initialize Tiptap editor
   const editor = useEditor({
     extensions: [
@@ -24,26 +29,12 @@ const RichTextEditor = () => {
       }),
       StarterKit,
     ],
-    content: `
-      <div>
-        <p>Hi there,</p>
-        <p>
-          Thanks for subscribing! We're excited to have you on board. Stay tuned
-          for updates, news, and exclusive content delivered straight to your inbox.
-        </p>
-        <p>
-          In the meantime, why not check out our latest blog post?
-        </p>
-      </div>
-      <div>
-        <p>You’re receiving this email because you signed up on our website.</p>
-        <p>Unsubscribe at any time by clicking <a href="#">here</a>.</p>
-        <br>
-        <p>Cheers,<br>The Team</p>
-      </div>
-    `,
+    content,
     autofocus: true,
     immediatelyRender: false,
+    onUpdate({ editor }) {
+      onUpdate(editor.getHTML());
+    },
   });
 
   // Get annotations
@@ -59,6 +50,12 @@ const RichTextEditor = () => {
       });
     }
   }, [editor, annotations]);
+
+  useEffect(() => {
+    if (editor && editor.getHTML() !== content) {
+      editor.commands.setContent(content, false);
+    }
+  }, [content, editor]);
 
   // Add comment handler
   const onClickComments = () => {
